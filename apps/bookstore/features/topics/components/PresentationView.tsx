@@ -42,6 +42,7 @@ export default function PresentationView() {
   const id = searchParams.get("id") ?? "";
   const [topic, setTopic] = useState<Topic | null>(null);
   const [marshmallows, setMarshmallows] = useState<Marshmallow[]>([]);
+  const [loadingMarshmallows, setLoadingMarshmallows] = useState(true);
   const [index, setIndex] = useState(0);
   const [fontSize, setFontSize] = useState(16);
   const [showGuide, setShowGuide] = useState(true);
@@ -58,6 +59,8 @@ export default function PresentationView() {
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 进入取数即置为加载中，避免闪现空态
+    setLoadingMarshmallows(true);
     (async () => {
       const { status, data: topicData } = await getTopic(id);
       if (!cancelled) {
@@ -83,6 +86,7 @@ export default function PresentationView() {
       }
       if (!cancelled) {
         setMarshmallows(allMarshmallows.filter((m) => m.adopted));
+        setLoadingMarshmallows(false);
       }
     })();
     return () => { cancelled = true; };
@@ -180,7 +184,9 @@ export default function PresentationView() {
             </button>
 
             <div className="flex-1 min-w-0 flex items-center justify-center px-4">
-              {marshmallows.length === 0 ? (
+              {loadingMarshmallows ? (
+                <div className="text-ink-dim text-center">加载中…</div>
+              ) : marshmallows.length === 0 ? (
                 <div className="text-ink-dim text-center">
                   还没有已采用的棉花糖，请先在详情页采用
                 </div>

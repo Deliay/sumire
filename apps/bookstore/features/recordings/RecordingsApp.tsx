@@ -1,6 +1,7 @@
 "use client";
 
 import { RECORDINGS_CONFIGURED } from "@/features/recordings/api";
+import RecordingArchiveCard from "@/features/recordings/RecordingArchiveCard";
 import RecordingsEmpty from "@/features/recordings/RecordingsEmpty";
 import RecordingStatusList from "@/features/recordings/RecordingStatusList";
 import RoomRecordingsGroup from "@/features/recordings/RoomRecordingsGroup";
@@ -26,6 +27,8 @@ export default function RecordingsApp() {
       </header>
 
       <RecordingStatusList state={status} />
+
+      <RecordingArchiveCard />
 
       {status.kind === "ok" && status.items.length > 0 && (
         <section aria-labelledby="recordings-list-heading" className="flex flex-col gap-4">

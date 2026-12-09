@@ -59,6 +59,7 @@
 - **F3 听直播**：状态为 `recording` 的房间渲染「听直播」按钮，点击经全局单例播放器（`features/recordings/player.ts`）以 mpegts.js 播放 `GET {BASE}/api/b/live/:roomId/live-stream/audio`（`isLive:true`，挂隐藏 `<video>`）；播放中变「停止」，同时只允许一路（切换房间先 `destroy` 旧实例），流错误复位并提示，组件卸载即断流。
 - **F4 录播列表**：以 `recording-status` 的 items 为直播间分组（含未在直播者），默认折叠；展开按需拉取 `GET {BASE}/api/b/live/:roomId/recordings`（结果缓存于组件 state，重复折叠/展开不重复请求）；文件项展示文件名、人性化大小（`formatFileSize`）与创建时间（`formatCreatedAt`），按 `createdAt` 倒序；单房间 20 条/页前端分页（本地 slice，不重复请求）；分组加载失败仅本组展示错误 + 「重试」，空列表展示「暂无录播」。
 - **F5 回放入口与下载**：点击「播放」主按钮或文件项文件名，**新标签页打开回放页** `/recordings/replay?roomId=:roomId&file=:fileName`（`<a target="_blank" rel="noopener noreferrer">`，`roomId`/`fileName` 经 `encodeURIComponent`），**不再内联展开播放器**（原手风琴展开/折叠、单例互斥与关闭逻辑整体退场）。每个文件项右侧为「播放 + `▾` 下拉」按钮组（`RecordingFileActions`）：主按钮「播放」为回放页链接（与文件名等效），`▾` 下拉开关展开菜单后提供唯一「下载」入口（`<a href download>`，与播放同源 URL，命中上游 `Content-Disposition` 原生下载，URL 与行为不变），菜单支持点击外部 / Esc 关闭，点击「下载」后菜单关闭；默认不直接展示「下载」链接。
+- **F6 录播归档**：实时录制状态之后、录播列表之前展示「录播归档」区块，指向夸克网盘的完整历史录播归档（「Recordings」，纯静态外链，不依赖录播服务端点）。区块展示网盘链接与提取码，「打开夸克网盘」新窗口打开，「复制分享内容」按夸克标准分享文案（分享说明 + 口令 + 链接 + 提取码）写入剪贴板并短暂提示「已复制」。
 - **依赖与性能**：新增唯一运行时依赖 `mpegts.js`（浏览器端动态 `import`，避免 SSG 期求值）；音频流与 FLV 预览为流式直连上游、不整文件缓冲，大文件下载经浏览器原生、不经本站中转。
 
 

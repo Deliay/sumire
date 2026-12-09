@@ -50,6 +50,25 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe("PresentationView 棉花糖加载态", () => {
+  it("棉花糖尚未加载完成时显示加载中，不显示空态文案", async () => {
+    mockGet.mockResolvedValue({
+      status: 200,
+      data: { ok: true, topic: TOPIC },
+    } as Awaited<ReturnType<typeof getTopic>>);
+    // 永不 resolve：模拟列表请求仍在进行中
+    mockList.mockImplementation(() => new Promise(() => {}));
+
+    render(<PresentationView />);
+
+    await screen.findByText("放映主题");
+    expect(screen.getByText(/加载中/)).toBeInTheDocument();
+    expect(
+      screen.queryByText("还没有已采用的棉花糖，请先在详情页采用"),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("PresentationView 切换条目", () => {
   it("切到下一条时内容区回到顶部", async () => {
     mockGet.mockResolvedValue({
